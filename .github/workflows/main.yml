@@ -1,27 +1,4 @@
 name: Build VisionClaw
-
 on: [push, workflow_dispatch]
-
-permissions:
-contents: read
-
-jobs:
-build:
-runs-on: macos-latest
-steps:
-- uses: actions/checkout@v4
-
-- name: Prepare
-run: cp samples/CameraAccess/CameraAccess/Secrets.swift.example samples/CameraAccess/CameraAccess/Secrets.swift
-
-- name: Build
-working-directory: samples/CameraAccess
-run: xcodebuild -project CameraAccess.xcodeproj -scheme CameraAccess -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
-
-- name: Package
-run: mkdir Payload && cp -R samples/CameraAccess/build/Build/Products/Release-iphoneos/*.app Payload/ && zip -qr VisionClaw.ipa Payload
-
-- uses: actions/upload-artifact@v4
-with:
-name: VisionClaw
-path: VisionClaw.ipa
+permissions: {contents: read}
+jobs: {build: {runs-on: macos-latest, steps: [{uses: actions/checkout@v4}, {name: Prepare, run: "cp samples/CameraAccess/CameraAccess/Secrets.swift.example samples/CameraAccess/CameraAccess/Secrets.swift"}, {name: Build, run: "cd samples/CameraAccess && xcodebuild -project CameraAccess.xcodeproj -scheme CameraAccess -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build"}, {name: Package, run: "mkdir Payload && cp -R samples/CameraAccess/build/Build/Products/Release-iphoneos/*.app Payload/ && zip -qr VisionClaw.ipa Payload"}, {uses: actions/upload-artifact@v4, with: {name: VisionClaw, path: VisionClaw.ipa}}]}}
