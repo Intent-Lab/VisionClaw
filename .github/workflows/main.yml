@@ -1,9 +1,6 @@
-ame: Build VisionClaw iOS
+name: Build VisionClaw
 
-on:
-workflow_dispatch:
-push:
-branches: [main]
+on: [push, workflow_dispatch]
 
 permissions:
 contents: read
@@ -11,36 +8,20 @@ contents: read
 jobs:
 build:
 runs-on: macos-latest
-
 steps:
 - uses: actions/checkout@v4
 
-- name: Prepare configuration
-run: |
-cd samples/CameraAccess
-cp CameraAccess/Secrets.swift.example CameraAccess/Secrets.swift
+- name: Prepare
+run: cp samples/CameraAccess/CameraAccess/Secrets.swift.example samples/CameraAccess/CameraAccess/Secrets.swift
 
-- name: Build iPhone app
-run: |
-cd samples/CameraAccess
-xcodebuild \
--project CameraAccess.xcodeproj \
--scheme CameraAccess \
--configuration Release \
--destination "generic/platform=iOS" \
--derivedDataPath build \
-CODE_SIGNING_ALLOWED=NO \
-CODE_SIGNING_REQUIRED=NO \
-build
+- name: Build
+working-directory: samples/CameraAccess
+run: xcodebuild -project CameraAccess.xcodeproj -scheme CameraAccess -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
 
-- name: Create IPA
-run: |
-mkdir Payload
-cp -R samples/CameraAccess/build/Build/Products/Release-iphoneos/*.app Payload/
-zip -qr VisionClaw.ipa Payload
+- name: Package
+run: mkdir Payload && cp -R samples/CameraAccess/build/Build/Products/Release-iphoneos/*.app Payload/ && zip -qr VisionClaw.ipa Payload
 
-- name: Upload IPA
-uses: actions/upload-artifact@v4
+- uses: actions/upload-artifact@v4
 with:
 name: VisionClaw
 path: VisionClaw.ipa
